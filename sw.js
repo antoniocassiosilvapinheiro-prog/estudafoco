@@ -1,4 +1,4 @@
-const APP_CACHE = 'estudafoco-app-v4';
+const APP_CACHE = 'estudafoco-app-v5';
 const CDN_CACHE = 'estudafoco-cdn-v1';
 
 const APP_SHELL = [
@@ -77,7 +77,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(APP_CACHE);
       try {
-        const netRes = await fetch(req);
+        const netRes = await fetch(req, { cache: 'no-cache' });
         if (netRes && netRes.status === 200) {
           cache.put('./index.html', netRes.clone());
         }
