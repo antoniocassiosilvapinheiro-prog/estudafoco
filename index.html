@@ -60,6 +60,7 @@
         }
         @supports (-webkit-touch-callout: none) {
             input[type="text"],
+            input[type="number"],
             input[type="date"],
             select,
             textarea:not(#vr-text-input) {
@@ -122,17 +123,7 @@
             color-scheme: light;
         }
         select {
-            appearance: none;
-            -webkit-appearance: none;
-            padding-right: 2.2rem !important;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 0.65rem center;
-            background-size: 0.95rem 0.95rem;
             cursor: pointer;
-        }
-        html.dark select {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
         }
         @keyframes comboPopIn {
             from { opacity: 0; transform: translateY(-4px) scale(0.98); }
@@ -196,6 +187,11 @@
                 <button type="button" data-tab="flashcards" onclick="switchTab('flashcards')" class="nav-btn w-full flex items-center gap-3 justify-start text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
                     <span class="truncate">Flashcards</span>
+                </button>
+
+                <button type="button" data-tab="questions" onclick="switchTab('questions')" class="nav-btn w-full flex items-center gap-3 justify-start text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="truncate">Questões</span>
                 </button>
 
                 <button type="button" data-tab="notes" onclick="switchTab('notes')" class="nav-btn w-full flex items-center gap-3 justify-start text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
@@ -538,14 +534,27 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
-                            <div class="flex-1">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                            <div class="lg:col-span-2">
+                                <label for="revCorrectInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Acertos (opcional)</label>
+                                <input type="number" id="revCorrectInput" min="0" step="1" oninput="updateReviewQuestionsPreview()" placeholder="Ex: 5" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60 tabular-nums">
+                            </div>
+                            <div class="lg:col-span-2">
+                                <label for="revWrongInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Erros (opcional)</label>
+                                <input type="number" id="revWrongInput" min="0" step="1" oninput="updateReviewQuestionsPreview()" placeholder="Ex: 5" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/60 focus:border-rose-500/60 tabular-nums">
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-6">
                                 <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Anotações rápidas (opcional)</label>
                                 <input type="text" id="revNotesInput" placeholder="Pontos-chave, dúvidas ou páginas do PDF..." class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-500">
                             </div>
-                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-600 hover:bg-slate-700 text-white text-sm font-bold shrink-0 transition-colors">
-                                + Agendar Revisão
-                            </button>
+                            <div class="sm:col-span-2 lg:col-span-2">
+                                <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-slate-600 hover:bg-slate-700 text-white text-sm font-bold shrink-0 transition-colors">
+                                    + Agendar
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <span id="revQuestionsPreview" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold w-fit"></span>
                         </div>
                     </form>
 
@@ -651,6 +660,72 @@
 
                     <!-- Modo Gerenciar -->
                     <div id="fcManageView" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- ==================== ABA 4.5: RASTREADOR DE QUESTÕES ==================== -->
+                <section id="tab-questions" class="tab-panel hidden space-y-6">
+                    <!-- Painel de Desempenho -->
+                    <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 shadow-sm space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white">Painel de Desempenho</h3>
+                                <p class="text-xs text-slate-400">Percentual de acertos geral e por matéria</p>
+                            </div>
+                            <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 self-start">
+                                <button type="button" data-q-period="today" onclick="setQuestionsPeriod('today')" class="q-period-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors">Hoje</button>
+                                <button type="button" data-q-period="week" onclick="setQuestionsPeriod('week')" class="q-period-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors">7 dias</button>
+                                <button type="button" data-q-period="month" onclick="setQuestionsPeriod('month')" class="q-period-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors">30 dias</button>
+                                <button type="button" data-q-period="all" onclick="setQuestionsPeriod('all')" class="q-period-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors">Tudo</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                            <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800">
+                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Resolvidas</span>
+                                <p id="qStatTotal" class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums mt-1.5">0</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800">
+                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Acertos</span>
+                                <p id="qStatCorrect" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-1.5">0</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800">
+                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Erros</span>
+                                <p id="qStatWrong" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums mt-1.5">0</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800">
+                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Aproveitamento</span>
+                                <p id="qStatRate" class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums mt-1.5">0%</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Porcentagem de Acertos por Matéria</h4>
+                                <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
+                                    <button type="button" data-q-sort="lowest" onclick="setQuestionsSort('lowest')" class="q-sort-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors">Menor acerto</button>
+                                    <button type="button" data-q-sort="volume" onclick="setQuestionsSort('volume')" class="q-sort-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors">Mais resolvidas</button>
+                                </div>
+                            </div>
+                            <div id="qSubjectBreakdown" class="space-y-2.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Histórico de Registros -->
+                    <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 shadow-sm space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Histórico de Registros</h3>
+                                <p class="text-xs text-slate-400">Registros lançados em Revisões Espaçadas. Edite acertos/erros ou remova se precisar.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select id="qSubjectFilter" onchange="resetQuestionsPagination(); renderQuestions()" class="px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-500">
+                                    <option value="">Todas as matérias</option>
+                                </select>
+                                <input type="text" id="qSearchInput" oninput="onQuestionsSearchInput()" placeholder="Buscar assunto ou observação..." class="px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-500 w-48 sm:w-56">
+                            </div>
+                        </div>
+                        <div id="qHistoryList" class="space-y-2.5"></div>
+                    </div>
                 </section>
 
                 <!-- ==================== ABA 5: ANOTAÇÕES COM VOZ ==================== -->
@@ -1029,6 +1104,7 @@
         let reviewsVisibleLimit = PAGE_SIZE_LISTS;
         let notesVisibleLimit = PAGE_SIZE_LISTS;
         let fcManageVisibleLimit = PAGE_SIZE_LISTS;
+        let qLogsVisibleLimit = PAGE_SIZE_LISTS;
         let sessionsVisibleLimit = PAGE_SIZE_SESSIONS;
 
         function getLocalISODate(dateObj = new Date()) {
@@ -1131,6 +1207,7 @@
                     }
                 ],
                 notes: [],
+                questionLogs: [],
                 readerPrefs: {
                     browserVoiceName: '',
                     rate: 1.0,
@@ -1211,6 +1288,21 @@
                     content: String(n?.content || ''),
                     updatedAt: Number(n?.updatedAt) || Date.now()
                 })) : [],
+                questionLogs: Array.isArray(parsed.questionLogs) ? parsed.questionLogs.map(q => {
+                    const total = Math.max(1, Math.floor(Number(q?.total) || 0));
+                    const wrong = Math.max(0, Math.min(total, Math.floor(Number(q?.wrong) || 0)));
+                    return {
+                        id: String(q?.id || createId('qlog')),
+                        subject: canonicalName(q?.subject),
+                        topic: String(q?.topic || '').trim(),
+                        total,
+                        wrong,
+                        date: sanitizeISODate(q?.date),
+                        notes: String(q?.notes || '').trim(),
+                        reviewId: String(q?.reviewId || ''),
+                        createdAt: Number(q?.createdAt) || Date.now()
+                    };
+                }) : [],
                 readerPrefs: Object.assign({}, def.readerPrefs, parsed.readerPrefs || {})
             };
         }
@@ -1621,6 +1713,7 @@
             reviewsVisibleLimit = PAGE_SIZE_LISTS;
             notesVisibleLimit = PAGE_SIZE_LISTS;
             fcManageVisibleLimit = PAGE_SIZE_LISTS;
+            qLogsVisibleLimit = PAGE_SIZE_LISTS;
             sessionsVisibleLimit = PAGE_SIZE_SESSIONS;
             saveData({ fromCloud: true });
             applyTheme();
@@ -1908,6 +2001,7 @@
                     reviewsVisibleLimit = PAGE_SIZE_LISTS;
                     notesVisibleLimit = PAGE_SIZE_LISTS;
                     fcManageVisibleLimit = PAGE_SIZE_LISTS;
+                    qLogsVisibleLimit = PAGE_SIZE_LISTS;
                     sessionsVisibleLimit = PAGE_SIZE_SESSIONS;
                     saveData();
                     applyTheme();
@@ -2020,6 +2114,7 @@
             timer: 'Timer de Foco',
             reviews: 'Revisões Espaçadas',
             flashcards: 'Flashcards',
+            questions: 'Rastreador de Questões',
             notes: 'Anotações com Voz',
             reader: 'Leitor de PDF / Voz'
         };
@@ -2057,6 +2152,10 @@
                 if (fcViewMode === 'study') initStudySession();
                 else renderFlashcardsManage();
             }
+            if (tabId === 'questions') {
+                populateSubjectFilterSelect('qSubjectFilter');
+                renderQuestions();
+            }
             if (tabId === 'notes') {
                 populateSubjectFilterSelect('notesSubjectFilter');
                 renderNotes();
@@ -2080,6 +2179,7 @@
                 updateReviewBadge();
                 renderDashboard();
                 if (currentTab === 'reviews') renderReviews();
+                if (currentTab === 'questions') renderQuestions();
                 if (currentTab === 'timer') renderStudyChart();
             }
         }
@@ -2118,6 +2218,7 @@
             }
             populateSubjectFilterSelect('revSubjectFilter');
             populateSubjectFilterSelect('notesSubjectFilter');
+            populateSubjectFilterSelect('qSubjectFilter');
             populateFlashcardSubjectFilter();
             syncAllSubjectComboDots();
             if (activeSubjectComboInput) {
@@ -2473,7 +2574,9 @@
                 ? appData.reviews.map(r => r.subject)
                 : selectId === 'notesSubjectFilter'
                     ? appData.notes.map(n => n.subject)
-                    : [];
+                    : selectId === 'qSubjectFilter'
+                        ? appData.questionLogs.map(q => q.subject)
+                        : [];
             const uniqueMap = new Map();
             [...appData.subjects.map(s => s.name), ...extraNames].forEach(n => {
                 const clean = String(n || '').trim();
@@ -2544,6 +2647,7 @@
             renderSubjectsManagerList();
             renderStudyChart();
             if (currentTab === 'reviews') renderReviews();
+            if (currentTab === 'questions') renderQuestions();
         }
 
         function updateSubjectColor(idx, newColor) {
@@ -2552,6 +2656,7 @@
             saveData();
             renderStudyChart();
             if (currentTab === 'reviews') renderReviews();
+            if (currentTab === 'questions') renderQuestions();
         }
 
         function deleteSubject(idx) {
@@ -2561,6 +2666,7 @@
             renderSubjectsManagerList();
             renderStudyChart();
             if (currentTab === 'reviews') renderReviews();
+            if (currentTab === 'questions') renderQuestions();
             if (removed) showToast(`Matéria "${removed.name}" removida.`, 'info');
         }
 
@@ -3445,6 +3551,33 @@
             renderReviews();
         }
 
+        function updateReviewQuestionsPreview() {
+            const preview = document.getElementById('revQuestionsPreview');
+            if (!preview) return;
+            const cRaw = document.getElementById('revCorrectInput')?.value ?? '';
+            const wRaw = document.getElementById('revWrongInput')?.value ?? '';
+            if (cRaw === '' && wRaw === '') {
+                preview.classList.add('hidden');
+                return;
+            }
+            const correct = cRaw === '' ? 0 : Math.floor(Number(cRaw));
+            const wrong = wRaw === '' ? 0 : Math.floor(Number(wRaw));
+            if (!Number.isFinite(correct) || correct < 0 || !Number.isFinite(wrong) || wrong < 0) {
+                preview.textContent = 'Acertos e erros não podem ser negativos.';
+                preview.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 w-fit';
+                return;
+            }
+            const total = correct + wrong;
+            if (total === 0) {
+                preview.classList.add('hidden');
+                return;
+            }
+            const pct = (correct / total) * 100;
+            const tier = getAccuracyTier(pct);
+            preview.textContent = `${total} ${total === 1 ? 'questão' : 'questões'} • ${correct} ${correct === 1 ? 'acerto' : 'acertos'} • ${wrong} ${wrong === 1 ? 'erro' : 'erros'} • ${formatPercentBR(pct)} de acerto`;
+            preview.className = `px-3 py-1.5 rounded-xl text-xs font-bold w-fit ${tier.badgeClass}`;
+        }
+
         function addReview(e) {
             e.preventDefault();
             const rawSubject = document.getElementById('revSubjectInput').value.trim();
@@ -3452,11 +3585,24 @@
             const date = sanitizeISODate(document.getElementById('revDateInput').value);
             const preset = document.getElementById('revPresetSelect').value.split(',').map(Number).filter(n => n > 0);
             const notes = document.getElementById('revNotesInput').value.trim();
+            const cRaw = document.getElementById('revCorrectInput')?.value ?? '';
+            const wRaw = document.getElementById('revWrongInput')?.value ?? '';
 
             if (!rawSubject || !title) return;
-            const subject = ensureSubjectExists(rawSubject);
 
-            appData.reviews.unshift({
+            let correct = 0;
+            let wrong = 0;
+            if (cRaw !== '' || wRaw !== '') {
+                correct = cRaw === '' ? 0 : Math.floor(Number(cRaw));
+                wrong = wRaw === '' ? 0 : Math.floor(Number(wRaw));
+                if (!Number.isFinite(correct) || correct < 0 || !Number.isFinite(wrong) || wrong < 0) {
+                    showToast('Acertos e erros devem ser números inteiros maiores ou iguais a zero.', 'error');
+                    return;
+                }
+            }
+
+            const subject = ensureSubjectExists(rawSubject);
+            const newRev = {
                 id: createId('rev'),
                 subject,
                 title,
@@ -3466,14 +3612,96 @@
                 done: false,
                 notes,
                 history: []
-            });
+            };
+            appData.reviews.unshift(newRev);
+
+            const total = correct + wrong;
+            let qToastSuffix = '';
+            if (total > 0) {
+                const pct = (correct / total) * 100;
+                appData.questionLogs.unshift({
+                    id: createId('qlog'),
+                    subject,
+                    topic: title,
+                    total,
+                    wrong,
+                    date: getLocalISODate(),
+                    notes,
+                    reviewId: newRev.id,
+                    createdAt: Date.now()
+                });
+                qToastSuffix = ` • ${correct}/${total} acertos (${formatPercentBR(pct)}) em Questões!`;
+            }
 
             document.getElementById('revTitleInput').value = '';
             document.getElementById('revNotesInput').value = '';
+            const cEl = document.getElementById('revCorrectInput');
+            const wEl = document.getElementById('revWrongInput');
+            if (cEl) cEl.value = '';
+            if (wEl) wEl.value = '';
+            updateReviewQuestionsPreview();
+
             saveData();
             populateSubjectFilterSelect('revSubjectFilter');
+            populateSubjectFilterSelect('qSubjectFilter');
             renderReviews();
-            showToast(`Revisão "${title}" agendada para ${formatDateBR(date)}!`);
+            showToast(`Revisão "${title}" agendada para ${formatDateBR(date)}${qToastSuffix || '!'}`);
+        }
+
+        function toggleReviewQuestionsBox(id) {
+            const box = document.getElementById(`revQuestionsBox-${id}`);
+            if (!box) return;
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                document.getElementById(`revCardCorrect-${id}`)?.focus();
+            }
+        }
+
+        function saveReviewCardQuestions(id, completeStep = false) {
+            const rev = appData.reviews.find(r => r.id === id);
+            if (!rev) return;
+            const cEl = document.getElementById(`revCardCorrect-${id}`);
+            const wEl = document.getElementById(`revCardWrong-${id}`);
+            const cRaw = cEl?.value ?? '';
+            const wRaw = wEl?.value ?? '';
+            const correct = cRaw === '' ? 0 : Math.floor(Number(cRaw));
+            const wrong = wRaw === '' ? 0 : Math.floor(Number(wRaw));
+
+            if (!Number.isFinite(correct) || correct < 0 || !Number.isFinite(wrong) || wrong < 0) {
+                showToast('Informe números válidos (zero ou maior).', 'error');
+                return;
+            }
+            const total = correct + wrong;
+            if (total < 1) {
+                showToast('Informe pelo menos 1 acerto ou erro para salvar.', 'error');
+                cEl?.focus();
+                return;
+            }
+
+            appData.questionLogs.unshift({
+                id: createId('qlog'),
+                subject: rev.subject,
+                topic: rev.title,
+                total,
+                wrong,
+                date: getLocalISODate(),
+                notes: '',
+                reviewId: rev.id,
+                createdAt: Date.now()
+            });
+
+            if (cEl) cEl.value = '';
+            if (wEl) wEl.value = '';
+
+            const pct = (correct / total) * 100;
+            if (completeStep && !rev.done) {
+                completeReviewStep(id);
+            } else {
+                saveData();
+                renderReviews();
+            }
+            populateSubjectFilterSelect('qSubjectFilter');
+            showToast(`${correct}/${total} acertos (${formatPercentBR(pct)}) salvos no painel Questões!`);
         }
 
         function addDaysToISO(isoDate, days) {
@@ -3593,6 +3821,16 @@
                     return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${doneStep ? 'bg-emerald-500 text-white' : currStep ? 'bg-slate-600 text-white ring-2 ring-slate-400/40' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${days}d</span>`;
                 }).join('') + (isReinforcement ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-white ring-2 ring-amber-400/40">Reforço</span>` : '');
 
+                const linkedLogs = appData.questionLogs.filter(q => q.reviewId === r.id);
+                let qBadgeHtml = '';
+                if (linkedLogs.length > 0) {
+                    const qTot = linkedLogs.reduce((acc, q) => acc + q.total, 0);
+                    const qWrong = linkedLogs.reduce((acc, q) => acc + q.wrong, 0);
+                    const qPct = qTot > 0 ? ((qTot - qWrong) / qTot) * 100 : 0;
+                    const qTier = getAccuracyTier(qPct);
+                    qBadgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${qTier.badgeClass}">${qTot}q • ${formatPercentBR(qPct)}</span>`;
+                }
+
                 return `
                     <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-slate-800/80 shadow-sm space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -3601,6 +3839,7 @@
                                     <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>
                                     <span class="text-xs font-bold" style="color:${color}">${escapeHtml(r.subject)}</span>
                                     ${statusBadge}
+                                    ${qBadgeHtml}
                                 </div>
                                 <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${escapeHtml(r.title)}</h4>
                                 <div class="flex flex-wrap items-center gap-1.5 pt-1">${stepsHtml}</div>
@@ -3608,11 +3847,29 @@
 
                             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                                 ${!r.done ? `<button type="button" onclick="completeReviewStep('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Concluir Etapa</button>` : ''}
+                                <button type="button" onclick="toggleReviewQuestionsBox('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-xs font-bold text-emerald-700 dark:text-emerald-300">+ Questões</button>
                                 <button type="button" onclick="reinforceReview('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">Reforçar (+1d)</button>
                                 <button type="button" onclick="toggleReviewNotesEditor('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">Anotação</button>
                                 <button type="button" onclick="deleteReview('${escapeHtml(r.id)}')" title="Excluir revisão" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                 </button>
+                            </div>
+                        </div>
+
+                        <div id="revQuestionsBox-${escapeHtml(r.id)}" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
+                            <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Registrar questões desta revisão no painel de desempenho</p>
+                            <div class="flex flex-wrap items-end gap-2.5">
+                                <div class="w-28">
+                                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Acertos</label>
+                                    <input type="number" id="revCardCorrect-${escapeHtml(r.id)}" min="0" step="1" placeholder="Ex: 5" class="w-full px-3 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/60 tabular-nums">
+                                </div>
+                                <div class="w-28">
+                                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Erros</label>
+                                    <input type="number" id="revCardWrong-${escapeHtml(r.id)}" min="0" step="1" placeholder="Ex: 5" class="w-full px-3 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/60 tabular-nums">
+                                </div>
+                                <button type="button" onclick="saveReviewCardQuestions('${escapeHtml(r.id)}', false)" class="px-3 py-1.5 rounded-lg bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold transition-colors">Salvar Questões</button>
+                                ${!r.done ? `<button type="button" onclick="saveReviewCardQuestions('${escapeHtml(r.id)}', true)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">Salvar e Concluir Etapa</button>` : ''}
+                                <button type="button" onclick="toggleReviewQuestionsBox('${escapeHtml(r.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">Fechar</button>
                             </div>
                         </div>
 
@@ -3628,6 +3885,269 @@
                     </div>
                 `;
             }).join('') + (remaining > 0 ? `<div class="pt-2 text-center"><button type="button" onclick="loadMoreReviews()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f172a] text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Carregar mais revisões (${remaining} restantes)</button></div>` : '');
+        }
+
+        // ==========================================
+        // 6.1 RASTREADOR DE QUESTÕES
+        // ==========================================
+        let questionsPeriod = 'all';
+        let questionsSort = 'lowest';
+
+        function formatPercentBR(pct) {
+            const val = Math.max(0, Math.min(100, Number(pct) || 0));
+            const rounded = Math.round(val * 10) / 10;
+            return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1).replace('.', ',')}%`;
+        }
+
+        function getAccuracyTier(pct) {
+            if (pct >= 80) {
+                return {
+                    textClass: 'text-emerald-600 dark:text-emerald-400',
+                    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+                    barClass: 'bg-emerald-500'
+                };
+            }
+            if (pct >= 60) {
+                return {
+                    textClass: 'text-amber-600 dark:text-amber-400',
+                    badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+                    barClass: 'bg-amber-500'
+                };
+            }
+            return {
+                textClass: 'text-rose-600 dark:text-rose-400',
+                badgeClass: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+                barClass: 'bg-rose-500'
+            };
+        }
+
+        function toggleQuestionInlineEdit(id) {
+            const box = document.getElementById(`qInlineEdit-${id}`);
+            if (!box) return;
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                document.getElementById(`qEditCorrect-${id}`)?.focus();
+            }
+        }
+
+        function saveQuestionInlineEdit(id) {
+            const q = appData.questionLogs.find(x => x.id === id);
+            if (!q) return;
+            const cEl = document.getElementById(`qEditCorrect-${id}`);
+            const wEl = document.getElementById(`qEditWrong-${id}`);
+            const correct = Math.floor(Number(cEl?.value ?? 0));
+            const wrong = Math.floor(Number(wEl?.value ?? 0));
+            if (!Number.isFinite(correct) || correct < 0 || !Number.isFinite(wrong) || wrong < 0) {
+                showToast('Informe números válidos (zero ou maior).', 'error');
+                return;
+            }
+            const total = correct + wrong;
+            if (total < 1) {
+                showToast('A soma de acertos e erros precisa ser pelo menos 1.', 'error');
+                return;
+            }
+            q.total = total;
+            q.wrong = wrong;
+            saveData();
+            renderQuestions();
+            showToast(`Registro atualizado (${correct}/${total} — ${formatPercentBR((correct / total) * 100)}).`);
+        }
+
+        function deleteQuestionLog(id) {
+            appData.questionLogs = appData.questionLogs.filter(q => q.id !== id);
+            saveData();
+            populateSubjectFilterSelect('qSubjectFilter');
+            renderQuestions();
+            showToast('Registro de questões removido.', 'info');
+        }
+
+        function setQuestionsPeriod(period) {
+            questionsPeriod = period;
+            qLogsVisibleLimit = PAGE_SIZE_LISTS;
+            renderQuestions();
+        }
+
+        function setQuestionsSort(sort) {
+            questionsSort = sort;
+            renderQuestions();
+        }
+
+        function resetQuestionsPagination() {
+            qLogsVisibleLimit = PAGE_SIZE_LISTS;
+        }
+
+        function loadMoreQuestionLogs() {
+            qLogsVisibleLimit += PAGE_SIZE_LISTS;
+            renderQuestions();
+        }
+
+        const onQuestionsSearchInput = debounce(() => {
+            resetQuestionsPagination();
+            renderQuestions();
+        }, 180);
+
+        function getFilteredQuestionLogsByPeriod() {
+            const today = getLocalISODate();
+            if (questionsPeriod === 'today') {
+                return appData.questionLogs.filter(q => q.date === today);
+            }
+            if (questionsPeriod === 'week') {
+                const limitDate = getDateOffsetISO(-6);
+                return appData.questionLogs.filter(q => q.date >= limitDate);
+            }
+            if (questionsPeriod === 'month') {
+                const limitDate = getDateOffsetISO(-29);
+                return appData.questionLogs.filter(q => q.date >= limitDate);
+            }
+            return [...appData.questionLogs];
+        }
+
+        function renderQuestions() {
+            document.querySelectorAll('.q-period-btn').forEach(btn => {
+                const active = btn.dataset.qPeriod === questionsPeriod;
+                btn.className = active
+                    ? 'q-period-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-sm transition-colors'
+                    : 'q-period-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors';
+            });
+            document.querySelectorAll('.q-sort-btn').forEach(btn => {
+                const active = btn.dataset.qSort === questionsSort;
+                btn.className = active
+                    ? 'q-sort-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-sm transition-colors'
+                    : 'q-sort-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors';
+            });
+
+            const periodLogs = getFilteredQuestionLogsByPeriod();
+            const totalAll = periodLogs.reduce((acc, q) => acc + q.total, 0);
+            const wrongAll = periodLogs.reduce((acc, q) => acc + q.wrong, 0);
+            const correctAll = Math.max(0, totalAll - wrongAll);
+            const rateAll = totalAll > 0 ? (correctAll / totalAll) * 100 : 0;
+
+            const statTotalEl = document.getElementById('qStatTotal');
+            const statCorrectEl = document.getElementById('qStatCorrect');
+            const statWrongEl = document.getElementById('qStatWrong');
+            const statRateEl = document.getElementById('qStatRate');
+            if (statTotalEl) statTotalEl.textContent = String(totalAll);
+            if (statCorrectEl) statCorrectEl.textContent = String(correctAll);
+            if (statWrongEl) statWrongEl.textContent = String(wrongAll);
+            if (statRateEl) {
+                statRateEl.textContent = totalAll > 0 ? formatPercentBR(rateAll) : '0%';
+                const tier = totalAll > 0 ? getAccuracyTier(rateAll) : { textClass: 'text-slate-900 dark:text-white' };
+                statRateEl.className = `text-2xl font-extrabold tabular-nums mt-1.5 ${tier.textClass}`;
+            }
+
+            // Breakdown por matéria
+            const breakdownEl = document.getElementById('qSubjectBreakdown');
+            if (breakdownEl) {
+                if (periodLogs.length === 0) {
+                    breakdownEl.innerHTML = `
+                        <div class="p-6 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl space-y-3">
+                            <p class="text-xs text-slate-400">Nenhuma questão registrada neste período. Lance seus acertos e erros ao agendar ou concluir uma revisão.</p>
+                            <button type="button" onclick="switchTab('reviews')" class="px-4 py-2 rounded-xl bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold transition-colors">Ir para Revisões Espaçadas</button>
+                        </div>
+                    `;
+                } else {
+                    const bySubject = {};
+                    periodLogs.forEach(q => {
+                        const display = getCanonicalSubjectName(q.subject) || 'Geral';
+                        const key = display.toLowerCase();
+                        if (!bySubject[key]) {
+                            bySubject[key] = { subject: display, total: 0, wrong: 0 };
+                        }
+                        bySubject[key].total += q.total;
+                        bySubject[key].wrong += q.wrong;
+                    });
+                    const items = Object.values(bySubject).map(item => {
+                        const correct = Math.max(0, item.total - item.wrong);
+                        const pct = item.total > 0 ? (correct / item.total) * 100 : 0;
+                        return { ...item, correct, pct };
+                    });
+                    if (questionsSort === 'volume') {
+                        items.sort((a, b) => b.total - a.total || a.pct - b.pct);
+                    } else {
+                        items.sort((a, b) => a.pct - b.pct || b.total - a.total);
+                    }
+                    breakdownEl.innerHTML = items.map(item => {
+                        const color = getSubjectColor(item.subject);
+                        const tier = getAccuracyTier(item.pct);
+                        return `
+                            <div class="p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <span class="w-3 h-3 rounded-full shrink-0" style="background:${color}"></span>
+                                        <span class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.subject)}</span>
+                                        <span class="text-[11px] text-slate-400 shrink-0">${item.total} resolvidas • ${item.correct} acertos • ${item.wrong} erros</span>
+                                    </div>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold tabular-nums shrink-0 ${tier.badgeClass}">${formatPercentBR(item.pct)}</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-200/70 dark:bg-slate-700/60 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-300 ${tier.barClass}" style="width:${Math.min(100, Math.max(0, item.pct))}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // Histórico filtrado
+            const historyEl = document.getElementById('qHistoryList');
+            if (!historyEl) return;
+            const subFilter = (document.getElementById('qSubjectFilter')?.value || '').trim().toLowerCase();
+            const qSearch = (document.getElementById('qSearchInput')?.value || '').trim().toLowerCase();
+
+            const list = periodLogs
+                .filter(q => {
+                    if (subFilter && q.subject.toLowerCase() !== subFilter) return false;
+                    if (qSearch && !q.subject.toLowerCase().includes(qSearch) && !(q.topic || '').toLowerCase().includes(qSearch) && !(q.notes || '').toLowerCase().includes(qSearch)) return false;
+                    return true;
+                })
+                .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+
+            if (list.length === 0) {
+                historyEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">Nenhum registro encontrado neste filtro.</p>`;
+                return;
+            }
+
+            const visible = list.slice(0, qLogsVisibleLimit);
+            const remaining = list.length - visible.length;
+
+            historyEl.innerHTML = visible.map(q => {
+                const color = getSubjectColor(q.subject);
+                const correct = Math.max(0, q.total - q.wrong);
+                const pct = q.total > 0 ? (correct / q.total) * 100 : 0;
+                const tier = getAccuracyTier(pct);
+                return `
+                    <div class="p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20 space-y-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div class="min-w-0 space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>
+                                    <span class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(q.subject)}</span>
+                                    ${q.topic ? `<span class="text-xs text-slate-500 dark:text-slate-400 truncate">• ${escapeHtml(q.topic)}</span>` : ''}
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${tier.badgeClass}">${formatPercentBR(pct)}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">${correct} ${correct === 1 ? 'acerto' : 'acertos'} / ${q.total} resolvidas (${q.wrong} ${q.wrong === 1 ? 'erro' : 'erros'}) • ${formatDateBR(q.date)}</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="toggleQuestionInlineEdit('${escapeHtml(q.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Editar</button>
+                                <button type="button" onclick="deleteQuestionLog('${escapeHtml(q.id)}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors">Excluir</button>
+                            </div>
+                        </div>
+                        <div id="qInlineEdit-${escapeHtml(q.id)}" class="hidden pt-2 border-t border-slate-200/60 dark:border-slate-800 flex flex-wrap items-end gap-2">
+                            <div class="w-24">
+                                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Acertos</label>
+                                <input type="number" id="qEditCorrect-${escapeHtml(q.id)}" min="0" step="1" value="${correct}" class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/60 tabular-nums">
+                            </div>
+                            <div class="w-24">
+                                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Erros</label>
+                                <input type="number" id="qEditWrong-${escapeHtml(q.id)}" min="0" step="1" value="${q.wrong}" class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/60 tabular-nums">
+                            </div>
+                            <button type="button" onclick="saveQuestionInlineEdit('${escapeHtml(q.id)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">Salvar</button>
+                            <button type="button" onclick="toggleQuestionInlineEdit('${escapeHtml(q.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">Cancelar</button>
+                        </div>
+                        ${q.notes ? `<p class="text-xs text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-800 rounded-lg px-3 py-2 whitespace-pre-line break-words">${escapeHtml(q.notes)}</p>` : ''}
+                    </div>
+                `;
+            }).join('') + (remaining > 0 ? `<div class="pt-2 text-center"><button type="button" onclick="loadMoreQuestionLogs()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f172a] text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Carregar mais registros (${remaining} restantes)</button></div>` : '');
         }
 
         // ==========================================
