@@ -193,6 +193,12 @@
             transition: transform 120ms ease, outline-color 120ms ease;
             border: 1px solid rgba(17, 29, 25, 0.06);
         }
+        .ef-hm-grid-cell {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+            min-width: 11px;
+        }
         html.dark .ef-hm-cell {
             border-color: rgba(237, 243, 239, 0.05);
         }
@@ -238,7 +244,7 @@
             padding-bottom: env(safe-area-inset-bottom);
         }
         .pwa-main {
-            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+            padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
         }
         #toastContainer {
             bottom: calc(1rem + env(safe-area-inset-bottom));
@@ -518,7 +524,7 @@
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div>
                                 <h4 class="font-display text-lg font-medium text-[#111D19] dark:text-[#EDF3EF] leading-tight">Constância de estudo</h4>
-                                <p id="heatmapSummaryLabel" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Últimas 20 semanas</p>
+                                <p id="heatmapSummaryLabel" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Últimos 365 dias</p>
                             </div>
                             <div class="flex items-center gap-1.5 text-[11px] text-slate-400 shrink-0" aria-hidden="true">
                                 <span>Menos</span>
@@ -531,8 +537,8 @@
                             </div>
                         </div>
 
-                        <div class="overflow-x-auto pb-1">
-                            <div id="studyHeatmapGrid" class="inline-flex flex-col gap-1 min-w-max"></div>
+                        <div id="studyHeatmapScrollWrap" class="overflow-x-auto pb-1">
+                            <div id="studyHeatmapGrid" class="flex flex-col gap-[3px] w-full min-w-[780px]"></div>
                         </div>
 
                         <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -3446,56 +3452,67 @@
 
         function renderStudyHeatmap() {
             const gridEl = document.getElementById('studyHeatmapGrid');
+            const scrollWrap = document.getElementById('studyHeatmapScrollWrap');
             const summaryEl = document.getElementById('heatmapSummaryLabel');
             const detailEl = document.getElementById('heatmapDetailLabel');
             if (!gridEl) return;
 
-            const WEEKS = 20;
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const todayIso = getLocalISODate(today);
+            const endDay = new Date();
+            endDay.setHours(0, 0, 0, 0);
+            const todayIso = getLocalISODate(endDay);
 
-            // Alinha ao domingo da semana atual menos (WEEKS - 1) semanas
-            const endDay = new Date(today);
-            const startDay = new Date(today);
-            startDay.setDate(today.getDate() - today.getDay() - (WEEKS - 1) * 7);
+            // Janela exata de 365 dias corridos até hoje (inclusive)
+            const firstActiveDay = new Date(endDay);
+            firstActiveDay.setDate(endDay.getDate() - 364);
+
+            // Alinha ao domingo da semana inicial
+            const startDay = new Date(firstActiveDay);
+            startDay.setDate(firstActiveDay.getDate() - firstActiveDay.getDay());
+
+            const totalDaysSpan = Math.round((endDay.getTime() - startDay.getTime()) / 86400000) + 1;
+            const totalWeeks = Math.ceil(totalDaysSpan / 7);
 
             const activityMap = buildDailyActivityMap();
             let activeDays = 0;
             const monthLabels = [];
             let lastMonth = -1;
+            let lastLabelCol = -10;
             const columns = [];
 
-            for (let w = 0; w < WEEKS; w++) {
+            for (let w = 0; w < totalWeeks; w++) {
                 const col = [];
                 let colMonthLabel = '';
                 for (let d = 0; d < 7; d++) {
                     const cellDate = new Date(startDay);
                     cellDate.setDate(startDay.getDate() + w * 7 + d);
                     const iso = getLocalISODate(cellDate);
-                    const isFuture = cellDate > endDay;
-                    if (d === 0 && cellDate.getMonth() !== lastMonth) {
-                        colMonthLabel = HEATMAP_MONTHS_PT[cellDate.getMonth()];
+                    const isOutOfRange = cellDate < firstActiveDay || cellDate > endDay;
+                    if (!isOutOfRange && cellDate.getMonth() !== lastMonth && !colMonthLabel) {
+                        if (w - lastLabelCol >= 2) {
+                            colMonthLabel = HEATMAP_MONTHS_PT[cellDate.getMonth()];
+                            lastLabelCol = w;
+                        }
                         lastMonth = cellDate.getMonth();
                     }
                     const entry = activityMap.get(iso);
-                    const lvl = isFuture ? -1 : getHeatmapLevel(entry);
-                    if (!isFuture && lvl > 0) activeDays++;
-                    col.push({ iso, lvl, isFuture, isToday: iso === todayIso, entry });
+                    const lvl = isOutOfRange ? -1 : getHeatmapLevel(entry);
+                    if (!isOutOfRange && lvl > 0) activeDays++;
+                    col.push({ iso, lvl, isOutOfRange, isToday: iso === todayIso, entry });
                 }
                 monthLabels.push(colMonthLabel);
                 columns.push(col);
             }
 
             if (summaryEl) {
-                summaryEl.textContent = `${activeDays} ${activeDays === 1 ? 'dia ativo' : 'dias ativos'} nas últimas ${WEEKS} semanas`;
+                summaryEl.textContent = `${activeDays} ${activeDays === 1 ? 'dia ativo' : 'dias ativos'} nos últimos 365 dias`;
             }
             if (detailEl && !detailEl.dataset.touched) {
                 detailEl.textContent = formatHeatmapDetail(todayIso, activityMap.get(todayIso));
             }
 
-            const monthRow = monthLabels.map(lbl =>
-                `<span class="w-[13px] text-[10px] text-slate-400 leading-none overflow-visible whitespace-nowrap">${lbl}</span>`
+            const gridTemplate = `grid-template-columns: 26px repeat(${totalWeeks}, minmax(11px, 1fr)); gap: 3px;`;
+            const monthRowCells = `<span aria-hidden="true"></span>` + monthLabels.map(lbl =>
+                `<span class="text-[10px] text-slate-400 leading-none overflow-visible whitespace-nowrap">${lbl}</span>`
             ).join('');
 
             const dayNames = ['', 'Seg', '', 'Qua', '', 'Sex', ''];
@@ -3503,17 +3520,20 @@
             for (let d = 0; d < 7; d++) {
                 const cells = columns.map(col => {
                     const cell = col[d];
-                    if (cell.isFuture) {
-                        return `<span class="w-[13px] h-[13px] inline-block opacity-0"></span>`;
+                    if (cell.isOutOfRange) {
+                        return `<span class="w-full aspect-square opacity-0 pointer-events-none" aria-hidden="true"></span>`;
                     }
                     const titleAttr = escapeHtml(formatHeatmapDetail(cell.iso, cell.entry));
                     const todayRing = cell.isToday ? 'ring-1 ring-[#B67A15] dark:ring-[#DFA842]' : '';
-                    return `<button type="button" onmouseenter="showHeatmapDayDetail('${cell.iso}')" onfocus="showHeatmapDayDetail('${cell.iso}')" onclick="document.getElementById('heatmapDetailLabel').dataset.touched='1';showHeatmapDayDetail('${cell.iso}')" title="${titleAttr}" aria-label="${titleAttr}" class="ef-hm-cell ef-hm-${cell.lvl} ${todayRing} block p-0 cursor-pointer"></button>`;
+                    return `<button type="button" data-hm-day="${cell.iso}" onmouseenter="showHeatmapDayDetail('${cell.iso}')" onfocus="showHeatmapDayDetail('${cell.iso}')" onclick="document.getElementById('heatmapDetailLabel').dataset.touched='1';showHeatmapDayDetail('${cell.iso}')" title="${titleAttr}" aria-label="${titleAttr}" class="ef-hm-cell ef-hm-grid-cell ef-hm-${cell.lvl} ${todayRing} block p-0 cursor-pointer"></button>`;
                 }).join('');
-                bodyRows.push(`<div class="flex items-center gap-1"><span class="w-6 text-[10px] text-slate-400 leading-none text-right pr-1 shrink-0">${dayNames[d]}</span>${cells}</div>`);
+                bodyRows.push(`<div class="grid items-center" style="${gridTemplate}"><span class="text-[10px] text-slate-400 leading-none text-right pr-1 shrink-0">${dayNames[d]}</span>${cells}</div>`);
             }
 
-            gridEl.innerHTML = `<div class="flex items-center gap-1 pl-7 mb-0.5">${monthRow}</div>${bodyRows.join('')}`;
+            gridEl.innerHTML = `<div class="grid items-end mb-0.5" style="${gridTemplate}">${monthRowCells}</div>${bodyRows.join('')}`;
+            if (scrollWrap) {
+                scrollWrap.scrollLeft = scrollWrap.scrollWidth;
+            }
         }
 
         function calcDaysUntilISO(isoDate) {
