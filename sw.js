@@ -1,4 +1,4 @@
-const APP_CACHE = 'estudafoco-app-v7';
+const APP_CACHE = 'estudafoco-app-v8';
 const CDN_CACHE = 'estudafoco-cdn-v2';
 
 const APP_SHELL = [

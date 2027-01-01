@@ -1468,9 +1468,16 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
+                        <label for="revEditCreatedDate" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Data de criação</label>
+                        <input type="date" id="revEditCreatedDate" required oninput="onReviewEditCreatedDateChange()" class="w-full px-3 py-2 rounded-[10px] text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#B67A15]/60 dark:focus:ring-[#DFA842]/60">
+                    </div>
+                    <div>
                         <label for="revEditDate" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Próxima revisão</label>
                         <input type="date" id="revEditDate" required class="w-full px-3 py-2 rounded-[10px] text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#B67A15]/60 dark:focus:ring-[#DFA842]/60">
                     </div>
+                </div>
+                <p class="text-[11px] text-slate-400 -mt-2">Alterar a data de criação recalcula a próxima revisão automaticamente.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="revEditPreset" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Ciclo de intervalos</label>
                         <select id="revEditPreset" onchange="onReviewEditPresetChange()" class="w-full px-3 py-2 rounded-[10px] text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#B67A15]/60 dark:focus:ring-[#DFA842]/60">
@@ -1480,15 +1487,15 @@
                             <option value="custom">Personalizado...</option>
                         </select>
                     </div>
+                    <div>
+                        <label for="revEditStep" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Etapa atual</label>
+                        <select id="revEditStep" class="w-full px-3 py-2 rounded-[10px] text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#B67A15]/60 dark:focus:ring-[#DFA842]/60"></select>
+                    </div>
                 </div>
                 <div id="revEditCustomIntervalsWrap" class="hidden space-y-1.5">
                     <label for="revEditCustomIntervalsInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400">Intervalos personalizados em dias (separados por vírgula)</label>
                     <input type="text" id="revEditCustomIntervalsInput" oninput="onReviewEditCustomIntervalsInput()" placeholder="Ex: 2, 5, 12, 30" class="w-full px-3 py-2 rounded-[10px] text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#B67A15]/60 dark:focus:ring-[#DFA842]/60 tabular-nums">
                     <div id="revEditCustomIntervalsPreview" class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400"></div>
-                </div>
-                <div>
-                    <label for="revEditStep" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Etapa atual</label>
-                    <select id="revEditStep" class="w-full px-3 py-2 rounded-[10px] text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#B67A15]/60 dark:focus:ring-[#DFA842]/60"></select>
                 </div>
                 <div>
                     <label for="revEditNotes" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Anotações (opcional)</label>
@@ -1706,6 +1713,7 @@
                         id: createId('rev'),
                         subject: 'Matemática',
                         title: 'Funções de 1º e 2º grau',
+                        createdDate: today,
                         nextDate: today,
                         intervals: [1, 7, 15, 30],
                         step: 0,
@@ -1717,6 +1725,7 @@
                         id: createId('rev'),
                         subject: 'Português',
                         title: 'Uso da crase e regência verbal',
+                        createdDate: today,
                         nextDate: today,
                         intervals: [1, 7, 15, 30],
                         step: 0,
@@ -1808,16 +1817,19 @@
                     const intervals = Array.isArray(r?.intervals) && r.intervals.length
                         ? r.intervals.map(Number).filter(n => Number.isFinite(n) && n > 0)
                         : [1, 7, 15, 30];
+                    const safeNextDate = sanitizeISODate(r?.nextDate);
+                    const safeHistory = Array.isArray(r?.history) ? r.history.map(d => sanitizeISODate(d)) : [];
                     return {
                         id: String(r?.id || createId('rev')),
                         subject: canonicalName(r?.subject),
                         title: String(r?.title || 'Revisão'),
-                        nextDate: sanitizeISODate(r?.nextDate),
+                        createdDate: sanitizeISODate(r?.createdDate, safeHistory[0] || safeNextDate),
+                        nextDate: safeNextDate,
                         intervals: intervals.length ? intervals : [1, 7, 15, 30],
                         step: Math.max(0, Math.floor(Number(r?.step) || 0)),
                         done: !!r?.done,
                         notes: String(r?.notes || ''),
-                        history: Array.isArray(r?.history) ? r.history.map(d => sanitizeISODate(d)) : []
+                        history: safeHistory
                     };
                 }) : [],
                 flashcards: Array.isArray(parsed.flashcards) ? parsed.flashcards.map(c => ({
@@ -4756,10 +4768,13 @@
             }
 
             const subject = ensureSubjectExists(rawSubject);
+            const todayIso = getLocalISODate();
+            const createdDate = date < todayIso ? date : todayIso;
             const newRev = {
                 id: createId('rev'),
                 subject,
                 title,
+                createdDate,
                 nextDate: date,
                 intervals,
                 step: 0,
@@ -4779,7 +4794,7 @@
                     topic: title,
                     total,
                     wrong,
-                    date: getLocalISODate(),
+                    date: createdDate,
                     notes,
                     reviewId: newRev.id,
                     createdAt: Date.now()
@@ -4990,6 +5005,7 @@
             document.getElementById('revEditId').value = rev.id;
             document.getElementById('revEditSubject').value = rev.subject || '';
             document.getElementById('revEditTitle').value = rev.title || '';
+            document.getElementById('revEditCreatedDate').value = sanitizeISODate(rev.createdDate, sanitizeISODate(rev.nextDate));
             document.getElementById('revEditDate').value = sanitizeISODate(rev.nextDate);
             document.getElementById('revEditNotes').value = rev.notes || '';
 
@@ -5031,14 +5047,32 @@
             modal.classList.remove('flex');
         }
 
+        function onReviewEditCreatedDateChange() {
+            const createdRaw = document.getElementById('revEditCreatedDate')?.value || '';
+            const createdDate = sanitizeISODate(createdRaw, '');
+            if (!createdDate) return;
+            const stepVal = document.getElementById('revEditStep')?.value;
+            if (stepVal === 'done') return;
+            const { intervals } = getReviewEditIntervals();
+            const safeIntervals = intervals.length ? intervals : [1, 7, 15, 30];
+            const parsedStep = parseInt(stepVal, 10);
+            const stepIdx = Number.isFinite(parsedStep)
+                ? Math.max(0, Math.min(safeIntervals.length - 1, parsedStep))
+                : 0;
+            const nextDateEl = document.getElementById('revEditDate');
+            if (nextDateEl) nextDateEl.value = addDaysToISO(createdDate, safeIntervals[stepIdx]);
+        }
+
         function saveReviewEdit(e) {
             e.preventDefault();
             const id = document.getElementById('revEditId').value;
             const rev = appData.reviews.find(r => r.id === id);
             if (!rev) return;
 
+            const prevCreatedDate = sanitizeISODate(rev.createdDate, '');
             const rawSubject = document.getElementById('revEditSubject').value.trim();
             const title = document.getElementById('revEditTitle').value.trim();
+            const createdDate = sanitizeISODate(document.getElementById('revEditCreatedDate').value);
             const nextDate = sanitizeISODate(document.getElementById('revEditDate').value);
             const { intervals, error } = getReviewEditIntervals();
             if (error || !intervals.length) {
@@ -5057,6 +5091,7 @@
             const subject = ensureSubjectExists(rawSubject);
             rev.subject = subject;
             rev.title = title;
+            rev.createdDate = createdDate;
             rev.nextDate = nextDate;
             rev.intervals = intervals;
             rev.notes = notes;
@@ -5077,6 +5112,9 @@
                 if (q.reviewId === rev.id) {
                     q.subject = subject;
                     q.topic = title;
+                    if (prevCreatedDate && createdDate !== prevCreatedDate && q.date === prevCreatedDate) {
+                        q.date = createdDate;
+                    }
                 }
             });
 
@@ -5084,6 +5122,7 @@
             populateSubjectFilterSelect('revSubjectFilter');
             populateSubjectFilterSelect('qSubjectFilter');
             renderReviews();
+            if (typeof renderDashboard === 'function') renderDashboard();
             updateReviewBadge();
             closeReviewEditModal();
             showToast('Revisão atualizada!');
@@ -5159,7 +5198,7 @@
                                     ${qBadgeHtml}
                                 </div>
                                 <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${escapeHtml(r.title)}</h4>
-                                <div class="flex flex-wrap items-center gap-1.5 pt-1">${stepsHtml}</div>
+                                <div class="flex flex-wrap items-center gap-1.5 pt-1">${stepsHtml}<span class="text-[11px] text-slate-400 ml-1 tabular-nums">Criada em ${formatDateBR(r.createdDate || r.nextDate)}</span></div>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
