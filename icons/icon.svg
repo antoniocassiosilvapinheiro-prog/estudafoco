@@ -1,17 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#475569"/>
-      <stop offset="100%" stop-color="#0f172a"/>
+    <linearGradient id="ef-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#172A23"/>
+      <stop offset="100%" stop-color="#0B1310"/>
     </linearGradient>
-    <radialGradient id="glow" cx="50%" cy="46%" r="42%">
-      <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    <radialGradient id="ef-glow" cx="50%" cy="34%" r="48%">
+      <stop offset="0%" stop-color="#DFA842" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0B1310" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#bg)"/>
-  <rect width="512" height="512" fill="url(#glow)"/>
-  <g transform="translate(112.64, 112.64) scale(11.9467)">
-    <path fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+  <rect width="512" height="512" fill="url(#ef-bg)"/>
+  <rect width="512" height="512" fill="url(#ef-glow)"/>
+  <rect x="40" y="40" width="432" height="432" rx="64" fill="none" stroke="#DFA842" stroke-opacity="0.28" stroke-width="4"/>
+  <circle cx="256" cy="144" r="22" fill="#DFA842"/>
+  <g transform="translate(120, 148) scale(11.3333)">
+    <path fill="none" stroke="#EDF3EF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
   </g>
 </svg>

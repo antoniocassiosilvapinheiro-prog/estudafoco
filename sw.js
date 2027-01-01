@@ -1,5 +1,5 @@
-const APP_CACHE = 'estudafoco-app-v6';
-const CDN_CACHE = 'estudafoco-cdn-v1';
+const APP_CACHE = 'estudafoco-app-v7';
+const CDN_CACHE = 'estudafoco-cdn-v2';
 
 const APP_SHELL = [
   './',
@@ -14,7 +14,7 @@ const APP_SHELL = [
 
 const CDN_PRECACHE = [
   'https://cdn.tailwindcss.com',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
+  'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
 ];
